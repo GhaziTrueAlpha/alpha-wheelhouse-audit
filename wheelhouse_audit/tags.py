@@ -58,4 +58,12 @@ def assess(parsed: WheelName, target: Target) -> Compatibility:
             + " does not match " + target.impl + str(target.major) + str(target.minor)
             + "/" + target.abi
         )
-    return Compatibility(py_ok, reasons)
+    platform_ok = any(
+        tag == "any" or tag in target.platforms for tag in parsed.platform_tags
+    )
+    if not platform_ok:
+        reasons.append(
+            "platform " + ",".join(parsed.platform_tags)
+            + " is not in " + ",".join(target.platforms)
+        )
+    return Compatibility(py_ok and platform_ok, reasons)
