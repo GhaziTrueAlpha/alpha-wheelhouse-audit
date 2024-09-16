@@ -9,3 +9,6 @@
 ## v0.8.0 — 2023-06-04
 - outline Scan wheel directories and assemble tag compatibility reports implementation notes in DEVLOG
 
+## v0.10.0 — 2024-09-16
+- prepare Read dist-info METADATA and report filename metadata mismatches implementation notes in DEVLOG
+

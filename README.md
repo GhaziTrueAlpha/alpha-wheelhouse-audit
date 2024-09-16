@@ -4,15 +4,15 @@
 
 **Stack:** Python
 
-**Status:** v0.8.0 development checkpoint (2023-06-04)
+**Status:** v0.10.0 development checkpoint (2024-09-16)
 
 ## Recent checkpoints
-- v0.3.0 (2020-03-02): Add target interpreter model and platform default resolution
-- v0.4.0 (2022-05-19): Parse PEP 427 wheel filenames into structured tag records
 - v0.5.0 (2022-10-12): Implement Python and ABI tag compatibility matching reasons
 - v0.6.0 (2022-10-23): summarize Add platform tag matching with any-wheel fallback implementation notes in DEVLOG
 - v0.7.0 (2023-05-26): Add platform tag matching with any-wheel fallback
 - v0.8.0 (2023-06-04): outline Scan wheel directories and assemble tag compatibility reports implementation notes in DEVLOG
+- v0.9.0 (2024-09-09): Scan wheel directories and assemble tag compatibility reports
+- v0.10.0 (2024-09-16): prepare Read dist-info METADATA and report filename metadata mismatches implementation notes in DEVLOG
 
 ## Next milestone
-- v0.9.0: Scan wheel directories and assemble tag compatibility reports
+- v0.11.0: Read dist-info METADATA and report filename metadata mismatches
