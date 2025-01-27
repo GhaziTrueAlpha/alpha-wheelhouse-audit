@@ -5,6 +5,23 @@ from .model import Target
 from .tags import assess, parse_wheel_filename
 
 
+from email.parser import Parser
+import zipfile
+
+
+def _read_metadata(path: Path):
+    with zipfile.ZipFile(path) as archive:
+        names = [
+            name for name in archive.namelist()
+            if name.endswith(".dist-info/METADATA") and name.count("/") == 1
+        ]
+        if not names:
+            return "", "", "missing dist-info/METADATA"
+        raw = archive.read(sorted(names)[0]).decode("utf-8", "replace")
+    headers = Parser().parsestr(raw, headersonly=True)
+    return (headers.get("Name") or "").strip(), (headers.get("Version") or "").strip(), ""
+
+
 @dataclass
 class WheelResult:
     filename: str
@@ -13,6 +30,8 @@ class WheelResult:
     tag_compatible: bool
     compatible: bool
     issues: list = field(default_factory=list)
+    metadata_name: str = ""
+    metadata_version: str = ""
 
 
 @dataclass
@@ -54,12 +73,23 @@ def audit_wheelhouse(directory, target: Target) -> AuditReport:
             ))
             continue
         compat = assess(parsed, target)
+        meta_name, meta_version, meta_error = _read_metadata(path)
+        issues = list(compat.reasons)
+        if meta_error:
+            issues.append(meta_error)
+        else:
+            if meta_name != parsed.distribution:
+                issues.append("metadata name mismatch: " + meta_name + " vs " + parsed.distribution)
+            if meta_version != parsed.version:
+                issues.append("metadata version mismatch: " + meta_version + " vs " + parsed.version)
         report.wheels.append(WheelResult(
             filename=path.name,
             distribution=parsed.distribution,
             version=parsed.version,
             tag_compatible=compat.compatible,
-            compatible=compat.compatible,
-            issues=list(compat.reasons),
+            compatible=compat.compatible and not issues,
+            issues=issues,
+            metadata_name=meta_name,
+            metadata_version=meta_version,
         ))
     return report
