@@ -12,3 +12,6 @@
 ## v0.10.0 — 2024-09-16
 - prepare Read dist-info METADATA and report filename metadata mismatches implementation notes in DEVLOG
 
+## v0.13.0 — 2026-08-06
+- polish Harden filename parsing for compressed tag sets and isolate unreadable archives implementation...
+
