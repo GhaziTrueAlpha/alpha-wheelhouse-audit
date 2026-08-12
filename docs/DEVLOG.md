@@ -15,3 +15,6 @@
 ## v0.13.0 — 2026-08-06
 - polish Harden filename parsing for compressed tag sets and isolate unreadable archives implementation...
 
+## v0.14.0 — 2026-08-12
+- refine cli.py design notes ahead of v0.15.0
+
