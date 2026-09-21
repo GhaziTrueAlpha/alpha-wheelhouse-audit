@@ -25,21 +25,26 @@ def parse_wheel_filename(name: str) -> WheelName:
     parts = base.split("-")
     if len(parts) < 5 or not parts[0] or not parts[1]:
         raise ValueError("not a PEP 427 wheel filename")
+    py_tags, abi_tags, plat_tags = (tuple(p.split(".")) for p in parts[-3:])
+    for group in (py_tags, abi_tags, plat_tags):
+        if any(not tag for tag in group):
+            raise ValueError("wheel filename has an empty tag")
     return WheelName(
         filename=name,
         distribution=parts[0].replace("_", "-"),
         version=parts[1],
         build="-".join(parts[2:-3]),
-        python_tags=(parts[-3],),
-        abi_tags=(parts[-2],),
-        platform_tags=(parts[-1],),
+        python_tags=py_tags,
+        abi_tags=abi_tags,
+        platform_tags=plat_tags,
     )
 
 
 def _pair_ok(py_tag: str, abi_tag: str, target: Target) -> bool:
     if abi_tag == "none":
         return py_tag in {target.impl + str(target.major) + str(target.minor),
-                          "py" + str(target.major) + str(target.minor)}
+                          "py" + str(target.major) + str(target.minor),
+                          "py" + str(target.major)}
     if abi_tag == target.abi:
         return py_tag == target.impl + str(target.major) + str(target.minor)
     return False

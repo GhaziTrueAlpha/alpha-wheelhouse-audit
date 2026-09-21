@@ -1,23 +1,30 @@
 from dataclasses import asdict, dataclass, field
+
+from email.parser import Parser
 from pathlib import Path
+import re
+import zipfile
 
 from .model import Target
 from .tags import assess, parse_wheel_filename
 
 
-from email.parser import Parser
-import zipfile
+def _normalize_name(value: str) -> str:
+    return re.sub(r"[-_.]+", "-", value).lower()
 
 
 def _read_metadata(path: Path):
-    with zipfile.ZipFile(path) as archive:
-        names = [
-            name for name in archive.namelist()
-            if name.endswith(".dist-info/METADATA") and name.count("/") == 1
-        ]
-        if not names:
-            return "", "", "missing dist-info/METADATA"
-        raw = archive.read(sorted(names)[0]).decode("utf-8", "replace")
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = [
+                name for name in archive.namelist()
+                if name.endswith(".dist-info/METADATA") and name.count("/") == 1
+            ]
+            if not names:
+                return "", "", "missing dist-info/METADATA"
+            raw = archive.read(sorted(names)[0]).decode("utf-8", "replace")
+    except (zipfile.BadZipFile, OSError) as exc:
+        return "", "", "unreadable archive: " + str(exc)
     headers = Parser().parsestr(raw, headersonly=True)
     return (headers.get("Name") or "").strip(), (headers.get("Version") or "").strip(), ""
 
@@ -78,7 +85,7 @@ def audit_wheelhouse(directory, target: Target) -> AuditReport:
         if meta_error:
             issues.append(meta_error)
         else:
-            if meta_name != parsed.distribution:
+            if _normalize_name(meta_name) != _normalize_name(parsed.distribution):
                 issues.append("metadata name mismatch: " + meta_name + " vs " + parsed.distribution)
             if meta_version != parsed.version:
                 issues.append("metadata version mismatch: " + meta_version + " vs " + parsed.version)
