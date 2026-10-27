@@ -18,3 +18,6 @@
 ## v0.14.0 — 2026-08-12
 - refine cli.py design notes ahead of v0.15.0
 
+## v0.17.0 — 2026-10-27
+- clarify Add abi3 forward-compatibility matching and targeted tests implementation notes in DEVLOG
+
