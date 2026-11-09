@@ -21,3 +21,6 @@
 ## v0.17.0 — 2026-10-27
 - clarify Add abi3 forward-compatibility matching and targeted tests implementation notes in DEVLOG
 
+## v0.18.0 — 2026-11-09
+- tighten Add abi3 forward-compatibility matching and targeted tests implementation notes in DEVLOG
+
