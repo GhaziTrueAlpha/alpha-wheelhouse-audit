@@ -41,6 +41,11 @@ def parse_wheel_filename(name: str) -> WheelName:
 
 
 def _pair_ok(py_tag: str, abi_tag: str, target: Target) -> bool:
+    if abi_tag == "abi3" and target.impl == "cp" and py_tag.startswith("cp"):
+        digits = py_tag[2:]
+        if digits.isdigit() and len(digits) >= 2:
+            return int(digits[0]) == target.major and int(digits[1:]) <= target.minor
+        return False
     if abi_tag == "none":
         return py_tag in {target.impl + str(target.major) + str(target.minor),
                           "py" + str(target.major) + str(target.minor),
