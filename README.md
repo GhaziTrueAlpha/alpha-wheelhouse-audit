@@ -1,18 +1,37 @@
 # Wheelhouse Compatibility Auditor
 
-> Release engineers building offline wheelhouses find out too late that a mirrored wheel targets a different Python ABI or platform. This tool scans a wheel directory, parses PEP 427 tags and dist-info metadata, and gives a CI-friendly pass/fail report for an explicit target interpreter.
+Release engineers building offline wheelhouses find out too late that a mirrored wheel targets a different Python ABI or platform. This tool scans a wheel directory, parses PEP 427 tags and dist-info metadata, and gives a CI-friendly pass/fail report for an explicit target interpreter.
 
-**Stack:** Python
+**Stack:** Python  
+**Edition:** Public  
+**Maintainer:** Alpha Insiders
 
-**Status:** v0.18.0 development checkpoint (2026-11-09)
+## Features
+- Matches compressed Python/ABI/platform tag sets including abi3 and pure-Python any wheels
+- Reads zip METADATA to flag name/version drift and corrupt or metadata-less archives
+- Emits readable text or JSON with deterministic exit codes for release gates
 
-## Recent checkpoints
-- v0.13.0 (2026-08-06): polish Harden filename parsing for compressed tag sets and isolate unreadable archives implementation...
-- v0.14.0 (2026-08-12): refine cli.py design notes ahead of v0.15.0
-- v0.15.0 (2026-09-21): Harden filename parsing for compressed tag sets and isolate unreadable archives
-- v0.16.0 (2026-10-23): Add regression tests for tag parsing, metadata drift, and corrupt wheels
-- v0.17.0 (2026-10-27): clarify Add abi3 forward-compatibility matching and targeted tests implementation notes in DEVLOG
-- v0.18.0 (2026-11-09): tighten Add abi3 forward-compatibility matching and targeted tests implementation notes in DEVLOG
+## Quick start
+```bash
+python -m wheelhouse_audit --wheel-dir dist --python 3.11 --platform win_amd64 [--json]
+```
 
-## Next milestone
-- v0.19.0: Add abi3 forward-compatibility matching and targeted tests
+## Project layout
+- `CHANGELOG.md`
+- `LICENSE`
+- `README.md`
+- `VERSION`
+- `docs/DEVLOG.md`
+- `tests/test_audit.py`
+- `wheelhouse_audit/__init__.py`
+- `wheelhouse_audit/__main__.py`
+- `wheelhouse_audit/audit.py`
+- `wheelhouse_audit/cli.py`
+- `wheelhouse_audit/model.py`
+- `wheelhouse_audit/tags.py`
+
+## Versioning
+This repository follows a versioned commit timeline: each commit in the history records a concrete milestone, starting from 0.1.0 up to v1.0.0. See `CHANGELOG.md` for the full release timeline.
+
+## License
+MIT © 2026 Alpha Insiders

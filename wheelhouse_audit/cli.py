@@ -45,12 +45,16 @@ def main(argv=None) -> int:
         target = current_target(args.python, args.impl, args.abi, args.platform)
     except ValueError as exc:
         parser.error(str(exc))
-    report = audit_wheelhouse(args.wheel_dir, target)
+    try:
+        report = audit_wheelhouse(args.wheel_dir, target)
+    except NotADirectoryError as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
     else:
         print(format_text(report))
-    return 0
+    return 0 if report.ok else 1
 
 
 if __name__ == "__main__":

@@ -1,9 +1,12 @@
+import io
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
+from contextlib import redirect_stderr, redirect_stdout
 from wheelhouse_audit.audit import audit_wheelhouse
+from wheelhouse_audit.cli import main
 from wheelhouse_audit.model import Target
 from wheelhouse_audit.tags import assess, parse_wheel_filename
 
@@ -68,6 +71,27 @@ class AuditTests(unittest.TestCase):
             self.assertTrue(any("name mismatch" in item for item in issues["demo-1.0.0-py2.py3-none-any.whl"]))
             self.assertIn("missing dist-info/METADATA", issues["empty-1.0.0-py3-none-any.whl"])
             self.assertTrue(any("unreadable archive" in item for item in issues["broken-1.0.0-py3-none-any.whl"]))
+
+
+    def test_cli_json_exit_codes_and_missing_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            make_wheel(tmp, "demo-1.0.0-cp311-cp311-win_amd64.whl")
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = main(["--wheel-dir", tmp, "--python", "3.11", "--platform", "win_amd64", "--json"])
+            self.assertEqual(code, 0)
+            self.assertIn('"compatible": 1', out.getvalue())
+            make_wheel(tmp, "bad-1.0.0-cp312-cp312-win_amd64.whl", name="bad", version="1.0.0")
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = main(["--wheel-dir", tmp, "--python", "3.11", "--platform", "win_amd64"])
+            self.assertEqual(code, 1)
+            self.assertIn("FAIL", out.getvalue())
+        err = io.StringIO()
+        with redirect_stderr(err):
+            code = main(["--wheel-dir", "does-not-exist-wheels", "--python", "3.11"])
+        self.assertEqual(code, 2)
+        self.assertIn("not a wheel directory", err.getvalue())
 
 
 if __name__ == "__main__":
